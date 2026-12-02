@@ -35,6 +35,7 @@ public class UserPersistenceMapper {
         entity.setUnlockToken(domain.getUnlockToken());
         entity.setCreatedAt(domain.getCreatedAt());
         entity.setUpdatedAt(domain.getUpdatedAt());
+        entity.setDeleted(domain.isDeleted());
 
         return entity;
     }

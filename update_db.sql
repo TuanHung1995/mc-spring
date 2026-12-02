@@ -18,4 +18,10 @@ ALTER TABLE org_team_members
 ALTER TABLE org_team_members
     ADD COLUMN is_deleted BOOLEAN DEFAULT FALSE;
 
+/* 20/11/2026 */
+/* Add updated_by column (done) */
+ALTER TABLE work_board_columns
+    ADD COLUMN updated_by BINARY(16) NOT NULL;
+
+
 
