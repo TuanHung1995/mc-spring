@@ -1,5 +1,6 @@
 package com.mc.application.work.dto.request;
 
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 import java.util.UUID;
@@ -14,8 +15,10 @@ import java.util.UUID;
 @Data
 public class UpdateBoardElementRequest {
     /** Discriminator: "TASK_GROUP" | "COLUMN" | "ITEM" */
+    @NotNull(message = "type is required")
     private String type;
     /** ID of the entity to update. */
+    @NotNull(message = "targetId is required")
     private UUID targetId;
     /** The new value (e.g., new title or name). */
     private String value;
