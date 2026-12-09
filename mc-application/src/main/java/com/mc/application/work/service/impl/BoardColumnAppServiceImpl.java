@@ -44,8 +44,9 @@ public class BoardColumnAppServiceImpl implements BoardColumnAppService {
                 newPos, request.getWorkspaceId(), request.getTeamId(), userId);
         BoardColumn saved = columnRepository.save(col);
 
-        publishEvent("COLUMN_CREATED", saved.getId(), saved.getBoardId());
-        return toResponse(saved);
+        ColumnResponse response = toResponse(saved);
+        publishEvent("COLUMN_CREATED", response);
+        return response;
     }
 
     @Override
@@ -70,8 +71,9 @@ public class BoardColumnAppServiceImpl implements BoardColumnAppService {
         BoardColumn col = requireColumn(columnId);
         col.rename(newTitle, userId);
         BoardColumn saved = columnRepository.save(col);
-        publishEvent("COLUMN_UPDATED", saved.getId(), saved.getBoardId());
-        return toResponse(saved);
+        ColumnResponse response = toResponse(saved);
+        publishEvent("COLUMN_UPDATED", response);
+        return response;
     }
 
     @Override
@@ -94,12 +96,13 @@ public class BoardColumnAppServiceImpl implements BoardColumnAppService {
                 .orElseThrow(() -> new ResourceNotFoundException("BoardColumn", "id", columnId));
     }
 
-    private void publishEvent(String type, Long entityId, UUID boardId) {
+    private void publishEvent(String type, ColumnResponse response) {
         Map<String, Object> payload = new HashMap<>();
         payload.put("type", type);
-        payload.put("entityId", entityId);
-        payload.put("boardId", boardId);
-        eventPublisher.publishEvent(new BoardChangedEvent(boardId, payload));
+        payload.put("entityId", response.getId());
+        payload.put("boardId", response.getBoardId());
+        payload.put("data", response);
+        eventPublisher.publishEvent(new BoardChangedEvent(response.getBoardId(), payload));
     }
 
     private BoardColumnType parseType(String type) {

@@ -108,6 +108,7 @@ public class BoardColumn extends BaseWorkEntity {
         col.width = 150; // default width in pixels
         col.hidden = false;
         col.createdById = createdById;
+        col.updatedById = createdById;
         col.workspaceId = workspaceId;
         col.teamId = teamId;
         return col;

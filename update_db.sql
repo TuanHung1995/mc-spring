@@ -18,4 +18,32 @@ ALTER TABLE org_team_members
 ALTER TABLE org_team_members
     ADD COLUMN is_deleted BOOLEAN DEFAULT FALSE;
 
+/* 20/11/2026 */
+/* Add updated_by column (done) */
+ALTER TABLE work_board_columns
+    ADD COLUMN updated_by BINARY(16) NOT NULL;
+
+# 09/12/2026
+/* work_task_members table */
+CREATE TABLE work_task_members (
+    id BINARY(16) PRIMARY KEY,
+    task_id BINARY(16) NOT NULL,
+    user_id BINARY(16) NOT NULL,
+    role VARCHAR(50) NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    deleted_at DATETIME DEFAULT NULL,
+    is_deleted BOOLEAN DEFAULT FALSE
+);
+/* update work_task_members */
+ALTER TABLE work_task_members
+    ADD COLUMN created_by BINARY(16) NOT NULL;
+ALTER TABLE work_task_members
+    ADD COLUMN updated_by BINARY(16) NOT NULL;
+ALTER TABLE work_task_members
+    ADD COLUMN deleted_by BINARY(16) DEFAULT NULL;
+ALTER TABLE work_task_members
+    ADD COLUMN joined_at DATETIME DEFAULT CURRENT_TIMESTAMP;
+
+
 

@@ -46,9 +46,10 @@ public class TaskGroupAppServiceImpl implements TaskGroupAppService {
         TaskGroup group = TaskGroup.create(request.getBoardId(), request.getWorkspaceId(), request.getTeamId(),
                 request.getTitle(), request.getColor(), newPos, userId);
         TaskGroup saved = taskGroupRepository.save(group);
+        TaskGroupResponse response = toResponse(saved);
 
-//        publishEvent("GROUP_CREATED", saved.getId(), saved.getBoardId());
-        return toResponse(saved);
+        publishEvent("GROUP_CREATED", response);
+        return response;
     }
 
     @Override
@@ -73,8 +74,9 @@ public class TaskGroupAppServiceImpl implements TaskGroupAppService {
         TaskGroup group = requireGroup(groupId);
         group.update(request.getTitle(), request.getColor(), userId);
         TaskGroup saved = taskGroupRepository.save(group);
-//        publishEvent("GROUP_UPDATED", saved.getId(), saved.getBoardId());
-        return toResponse(saved);
+        TaskGroupResponse response = toResponse(saved);
+        publishEvent("GROUP_UPDATED", response);
+        return response;
     }
 
     @Override
@@ -85,7 +87,8 @@ public class TaskGroupAppServiceImpl implements TaskGroupAppService {
         UUID boardId = group.getBoardId();
         group.trash(userId);
         taskGroupRepository.delete(group);
-//        publishEvent("GROUP_DELETED", groupId, boardId);
+        TaskGroupResponse response = toResponse(group);
+        publishEvent("GROUP_DELETED", response);
     }
 
     @Override
@@ -95,7 +98,8 @@ public class TaskGroupAppServiceImpl implements TaskGroupAppService {
         TaskGroup group = requireGroup(groupId);
         group.archive(userId);
         TaskGroup saved = taskGroupRepository.save(group);
-//        publishEvent("GROUP_ARCHIVED", saved.getId(), saved.getBoardId());
+        TaskGroupResponse response = toResponse(saved);
+        publishEvent("GROUP_ARCHIVED", response);
     }
 
     @Override
@@ -104,7 +108,8 @@ public class TaskGroupAppServiceImpl implements TaskGroupAppService {
         TaskGroup group = requireGroup(groupId);
         group.unarchive();
         TaskGroup saved = taskGroupRepository.save(group);
-//        publishEvent("GROUP_UNARCHIVED", saved.getId(), saved.getBoardId());
+        TaskGroupResponse response = toResponse(saved);
+        publishEvent("GROUP_UNARCHIVED", response);
     }
 
     @Override
@@ -114,7 +119,8 @@ public class TaskGroupAppServiceImpl implements TaskGroupAppService {
                 .orElseThrow(() -> new ResourceNotFoundException("TaskGroup", "id", groupId));
         group.restore();
         TaskGroup saved = taskGroupRepository.save(group);
-//        publishEvent("GROUP_RESTORED", saved.getId(), saved.getBoardId());
+        TaskGroupResponse response = toResponse(saved);
+        publishEvent("GROUP_RESTORED", response);
     }
 
     @Override
@@ -124,7 +130,8 @@ public class TaskGroupAppServiceImpl implements TaskGroupAppService {
                 .orElseThrow(() -> new ResourceNotFoundException("TaskGroup", "id", groupId));
         UUID boardId = group.getBoardId();
         taskGroupRepository.permanentDelete(group);
-//        publishEvent("GROUP_PERMANENTLY_DELETED", groupId, boardId);
+        TaskGroupResponse response = toResponse(group);
+        publishEvent("GROUP_PERMANENTLY_DELETED", response);
     }
 
     @Override
@@ -150,12 +157,13 @@ public class TaskGroupAppServiceImpl implements TaskGroupAppService {
                 .orElseThrow(() -> new ResourceNotFoundException("TaskGroup", "id", groupId));
     }
 
-    private void publishEvent(String type, UUID entityId, UUID boardId) {
+    private void publishEvent(String type, TaskGroupResponse response) {
         Map<String, Object> payload = new HashMap<>();
         payload.put("type", type);
-        payload.put("entityId", entityId);
-        payload.put("boardId", boardId);
-        eventPublisher.publishEvent(new BoardChangedEvent(boardId, payload));
+        payload.put("entityId", response.getId());
+        payload.put("boardId", response.getBoardId());
+        payload.put("data", response);
+        eventPublisher.publishEvent(new BoardChangedEvent(response.getBoardId(), payload));
     }
 
     private TaskGroupResponse toResponse(TaskGroup g) {
