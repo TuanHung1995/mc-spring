@@ -28,6 +28,12 @@ public class TaskMemberJpaEntity extends BaseLongJpaEntity {
     @Column(name = "deleted_by", columnDefinition = "BINARY(16)")
     private UUID deletedBy;
 
+    @Column(name = "column_id")
+    private Long columnId;
+
+    @Column(name = "col_val_id", columnDefinition = "BINARY(16)")
+    private UUID colValueId;
+
     @Column(name = "joined_at")
     private LocalDateTime joinedAt;
 

@@ -45,5 +45,12 @@ ALTER TABLE work_task_members
 ALTER TABLE work_task_members
     ADD COLUMN joined_at DATETIME DEFAULT CURRENT_TIMESTAMP;
 
+/* 11/12/2026 */
+/* update task_members table (Done) */
+ALTER TABLE work_task_members
+    ADD COLUMN col_val_id BINARY(16) NOT NULL;
+ALTER TABLE work_task_members
+    ADD COLUMN column_id BINARY(16) NOT NULL;
+
 
 

@@ -4,6 +4,7 @@ package com.mc.domain.work.repository;
 import com.mc.domain.iam.model.Role;
 import com.mc.domain.work.model.entity.BoardMember;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -21,5 +22,7 @@ public interface BoardMemberRepository {
      * @return true if the user is a member, false otherwise
      */
     boolean existsByBoardIdAndUserId(UUID boardId, UUID userId);
+
+    List<BoardMember> findAllByBoardId(UUID boardId);
 
 }

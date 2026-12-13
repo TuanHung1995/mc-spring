@@ -290,7 +290,6 @@ public class ApartmentAppServiceImpl implements ApartmentAppService {
         System.out.println(membership.getRoleId());
         System.out.println(membership.isOwner());
         if (!membership.isOwner()) {
-
             throw new DomainException("Only the apartment owner can perform this action");
         }
         return membership;
