@@ -8,8 +8,11 @@ import com.mc.infrastructure.work.persistence.mapper.BoardMemberPersistenceMappe
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+
+import static java.util.stream.Collectors.toList;
 
 @Service
 @RequiredArgsConstructor
@@ -31,6 +34,13 @@ public class BoardMemberRepositoryImpl implements BoardMemberRepository {
     @Override
     public boolean existsByBoardIdAndUserId(UUID boardId, UUID userId) {
         return jpaRepository.existsByBoardIdAndUserId(boardId, userId);
+    }
+
+    @Override
+    public List<BoardMember> findAllByBoardId(UUID boardId) {
+        return jpaRepository.findAllByBoardIdAndDeletedAtIsNull(boardId).stream()
+                .map(mapper::toDomain)
+                .toList();
     }
 
 }

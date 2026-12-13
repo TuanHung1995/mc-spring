@@ -25,9 +25,10 @@ public interface BoardAppService {
     void deleteBoardPermanently(UUID boardId);
 
     /** Inline field edit: updates a group title/color, column title, or item name. */
-    void updateBoardElement(UpdateBoardElementRequest request);
+    void updateBoardElement(UpdateBoardElementRequest request, UUID boardId);
 
     List<ColumnValueResponse> getColumnValuesByBoardId(UUID boardId);
+
 
     // Drag-and-drop reorder
     void reorderGroup(ReorderRequest request);

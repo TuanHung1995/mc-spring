@@ -24,4 +24,9 @@ public class UpdateBoardElementRequest {
     private String value;
     /** Optional: new color (only used for TASK_GROUP). */
     private String color;
+
+    private UUID memberId;
+
+    private String role;
+    private boolean isAddMember;
 }

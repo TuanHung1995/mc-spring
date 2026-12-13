@@ -1,9 +1,11 @@
 package com.mc.controller.work.http;
 
 import com.mc.application.work.dto.request.*;
+import com.mc.application.work.dto.response.BoardMemberResponse;
 import com.mc.application.work.dto.response.BoardResponse;
 import com.mc.application.work.dto.response.ColumnValueResponse;
 import com.mc.application.work.service.BoardAppService;
+import com.mc.application.work.usecase.SearchBoardMembersUseCase;
 import com.mc.domain.core.port.in.UserContextPort;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +32,7 @@ import java.util.UUID;
 public class BoardController {
 
     private final BoardAppService boardAppService;
+    private final SearchBoardMembersUseCase searchBoardMembersUseCase;
 
     // =================================================================
     // BOARD CRUD
@@ -74,6 +77,16 @@ public class BoardController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * Search for members on a board.
+     */
+    @GetMapping("/{boardId}/members/search")
+    public ResponseEntity<List<BoardMemberResponse>> searchMembers(
+            @PathVariable UUID boardId,
+            @RequestParam(required = false, defaultValue = "") String email) {
+        return ResponseEntity.ok(searchBoardMembersUseCase.execute(boardId, email));
+    }
+
     // =================================================================
     // INLINE ELEMENT EDIT
     // =================================================================
@@ -87,7 +100,7 @@ public class BoardController {
     public ResponseEntity<Void> updateBoardElement(
             @PathVariable UUID boardId,
             @RequestBody UpdateBoardElementRequest request) {
-        boardAppService.updateBoardElement(request);
+        boardAppService.updateBoardElement(request, boardId);
         return ResponseEntity.noContent().build();
     }
 

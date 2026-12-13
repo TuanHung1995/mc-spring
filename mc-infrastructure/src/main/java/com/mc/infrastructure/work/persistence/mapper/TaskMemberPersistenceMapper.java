@@ -21,8 +21,10 @@ public class TaskMemberPersistenceMapper {
         entity.setDeletedAt(domain.getDeletedAt());
         entity.setCreatedAt(domain.getCreatedAt());
         entity.setUpdatedAt(domain.getUpdatedAt());
-//        entity.setDeleted(domain.getDeleted());
+//        entity.setDeleted(domain.isDeleted());
         entity.setJoinedAt(domain.getJoinedAt());
+        entity.setColumnId(domain.getColumnId());
+        entity.setColValueId(domain.getColValueId());
         return entity;
     }
 
@@ -37,6 +39,8 @@ public class TaskMemberPersistenceMapper {
                 entity.getCreatedById(),
                 entity.getDeletedBy(),
                 entity.getUpdatedById(),
+                entity.getColumnId(),
+                entity.getColValueId(),
                 entity.getJoinedAt(),
                 entity.getDeletedAt(),
                 entity.getDeleted(),

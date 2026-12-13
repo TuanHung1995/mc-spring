@@ -12,7 +12,9 @@ import com.mc.domain.work.model.enums.BoardColumnType;
 import com.mc.domain.work.model.enums.BoardType;
 import com.mc.domain.work.port.WorkUserContextPort;
 import com.mc.domain.work.repository.*;
+import com.mc.domain.work.service.BoardDomainService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,6 +37,7 @@ import java.util.stream.Collectors;
  */
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class BoardAppServiceImpl implements BoardAppService {
 
     private final BoardRepository boardRepository;
@@ -43,10 +46,13 @@ public class BoardAppServiceImpl implements BoardAppService {
     private final BoardColumnRepository columnRepository;
     private final ItemRepository itemRepository;
     private final ColumnValueRepository columnValueRepository;
+    private final TaskMemberRepository taskMemberRepository;
     private final WorkUserContextPort workUserContextPort;
     private final ApplicationEventPublisher eventPublisher;
 
     private final ColumnValueDtoMapper columnValueDtoMapper;
+
+    private final BoardDomainService boardDomainService;
 
     // =================================================================
     // BOARD CRUD
@@ -109,33 +115,46 @@ public class BoardAppServiceImpl implements BoardAppService {
      */
     @Override
     @Transactional
-    public void updateBoardElement(UpdateBoardElementRequest request) {
+    public void updateBoardElement(UpdateBoardElementRequest request, UUID boardId) {
 
         UUID userId = workUserContextPort.getCurrentUser().id();
 
-        UUID boardId;
         switch (request.getType()) {
             case "TASK_GROUP" -> {
                 TaskGroup group = taskGroupRepository.findById(request.getTargetId())
                         .orElseThrow(() -> new ResourceNotFoundException("TaskGroup", "id", request.getTargetId()));
                 group.update(request.getValue(), request.getColor(), userId);
                 taskGroupRepository.save(group);
-                boardId = group.getBoardId();
             }
             case "ITEM" -> {
                 Item item = itemRepository.findById(request.getTargetId())
                         .orElseThrow(() -> new ResourceNotFoundException("Item", "id", request.getTargetId()));
                 item.rename(request.getValue(), userId);
                 itemRepository.save(item);
-                boardId = item.getBoardId();
             }
             case "COLUMN_VALUE" -> {
                 ColumnValue columnValue = columnValueRepository.findById(request.getTargetId())
                         .orElseThrow(() -> new ResourceNotFoundException("Column Value", "id", request.getTargetId()));
-
-                columnValue.updateValue(request.getValue(), request.getValue(), request.getColor());
-                columnValueRepository.save(columnValue);
-                boardId = columnValue.getBoardId();
+                if (!columnValue.getType().equals("PERSON")) {
+                    columnValue.updateValue(request.getValue(), request.getValue(), request.getColor());
+                    columnValueRepository.save(columnValue);
+                } else {
+                    log.info("Is a member? {}", isUserBoardMember(boardId, request.getMemberId()));
+                    log.info("Is add member? {}", request.isAddMember());
+                    if (!request.isAddMember() && isUserBoardMember(boardId, request.getMemberId())) {
+                        log.info("Adding member {} to item {}", request.getMemberId(), columnValue.getItemId());
+                        TaskMember taskMember = TaskMember.addMember(columnValue.getItemId(), request.getMemberId(), columnValue.getColumnId(), columnValue.getId(), request.getRole());
+                        taskMemberRepository.save(taskMember);
+                    } else {
+                        log.info("Removing member {} from item {}", request.getMemberId(), columnValue.getItemId());
+                        TaskMember taskMember = taskMemberRepository.findByColValueIdAndUserId(columnValue.getId(), request.getMemberId());
+                        if (taskMember != null && isUserBoardMember(boardId, request.getMemberId())) {
+                            TaskMember.removeMember(taskMember, request.getMemberId());
+                            taskMemberRepository.save(taskMember);
+                        }
+                    }
+                    // Publish event for annotation (Later)
+                }
             }
             default -> throw new BusinessLogicException("Unsupported element type: " + request.getType());
         }
@@ -301,5 +320,9 @@ public class BoardAppServiceImpl implements BoardAppService {
 
     private void addBoardMember(UUID boardId, UUID userId, Long roleId) {
         boardMemberRepository.save(BoardMember.addMember(boardId, userId, roleId));
+    }
+
+    private boolean isUserBoardMember(UUID boardId, UUID userId) {
+        return boardMemberRepository.existsByBoardIdAndUserId(boardId, userId);
     }
 }

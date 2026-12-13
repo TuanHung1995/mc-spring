@@ -11,6 +11,8 @@ public class TaskMember extends BaseWorkEntity {
 
     private UUID taskId;
     private UUID userId;
+    private Long columnId;
+    private UUID colValueId;
     private String role;
     private UUID createdBy;
     private UUID deletedBy;
@@ -21,7 +23,7 @@ public class TaskMember extends BaseWorkEntity {
     public TaskMember() {}
 
     public TaskMember(Long id, UUID taskId, UUID userId, String role, UUID createdBy, UUID deletedBy, UUID updatedBy,
-                      LocalDateTime joinedAt, LocalDateTime deletedAt, boolean deleted, LocalDateTime createdAt, LocalDateTime updatedAt) {
+                      Long columnId, UUID colValueId, LocalDateTime joinedAt, LocalDateTime deletedAt, boolean deleted, LocalDateTime createdAt, LocalDateTime updatedAt) {
         super(id, createdAt, updatedAt, deleted);
         this.taskId = taskId;
         this.userId = userId;
@@ -29,11 +31,13 @@ public class TaskMember extends BaseWorkEntity {
         this.createdBy = createdBy;
         this.deletedBy = deletedBy;
         this.updatedBy = updatedBy;
+        this.columnId = columnId;
+        this.colValueId = colValueId;
         this.joinedAt = joinedAt;
         this.deletedAt = deletedAt;
     }
 
-    public static TaskMember addMember(UUID taskId, UUID userId, String role) {
+    public static TaskMember addMember(UUID taskId, UUID userId, Long columnId, UUID colValueId,  String role) {
         TaskMember member = new TaskMember();
         member.initNew(null);
         member.taskId = taskId;
@@ -41,6 +45,16 @@ public class TaskMember extends BaseWorkEntity {
         member.role = role;
         member.createdBy = userId;
         member.joinedAt = LocalDateTime.now();
+        member.columnId = columnId;
+        member.colValueId = colValueId;
         return member;
     }
+
+    public static TaskMember removeMember(TaskMember taskMember, UUID userId) {
+        taskMember.deletedBy = userId;
+        taskMember.deletedAt = LocalDateTime.now();
+        taskMember.markDeleted();
+        return taskMember;
+    }
+
 }
